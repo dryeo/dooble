@@ -1325,7 +1325,7 @@ void dooble_page::prepare_standard_menus(void)
     }
 
   menu->addSeparator();
-  menu->addAction(tr("Vacuum Databases"),
+  menu->addAction(tr("Vacuum Databases..."),
 		  this,
 		  SIGNAL(vacuum_databases(void)));
 
@@ -1561,6 +1561,14 @@ void dooble_page::prepare_standard_menus(void)
 		     this,
 		     SLOT(slot_current_url_executable(void)));
     }
+
+  menu->addSeparator();
+  action = menu->addAction(tr("Dooble Awesome Shell (DASH)"),
+			   this,
+			   SIGNAL(show_dash(void)));
+#ifndef Q_OS_UNIX
+  action->setEnabled(false);
+#endif
 
   /*
   ** View Menu

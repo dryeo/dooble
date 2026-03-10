@@ -61,6 +61,7 @@
 QHash<QString, QString> dooble_settings::s_user_agents;
 QHash<QString, QString> dooble_settings::s_web_engine_settings_environment;
 QHash<QString, char> dooble_settings::s_javascript_disable;
+QHash<QString, char> dooble_settings::s_special_files_suffixes;
 QHash<QUrl, char> dooble_settings::s_javascript_block_popup_exceptions;
 QMap<QString, QVariant> dooble_settings::s_getenv;
 QMap<QString, QVariant> dooble_settings::s_settings;
@@ -352,6 +353,7 @@ dooble_settings::dooble_settings(void):dooble_main_window()
   s_settings["javascript_block_popups"] = true;
   s_settings["language_index"] = 0;
   s_settings["lefty_buttons"] = false;
+  s_settings["local_content_can_access_file_urls"] = false;
   s_settings["local_storage"] = true;
   s_settings["main_menu_bar_visible"] = true;
   s_settings["main_menu_bar_visible_shortcut_index"] = 1; // F10
@@ -363,12 +365,15 @@ dooble_settings::dooble_settings(void):dooble_main_window()
   s_settings["relative_location_character"] = "";
   s_settings["retain_session_tabs"] = false;
   s_settings["save_geometry"] = true;
+  s_settings["shell"] = "bash";
+  s_settings["shell_command_option"] = "-c";
   s_settings["show_address_widget_completer"] = true;
   s_settings["show_hovered_links_tool_tips"] = false;
   s_settings["show_left_corner_widget"] = true;
   s_settings["show_loading_gradient"] = true;
   s_settings["show_new_downloads"] = true;
   s_settings["show_title_bar"] = true;
+  s_settings["special_files_suffixes"] = "desktop";
   s_settings["splash_screen"] = true;
   s_settings["status_bar_visible"] = true;
   s_settings["tab_document_mode"] = true;
@@ -521,6 +526,7 @@ dooble_settings::dooble_settings(void):dooble_main_window()
   restore(true);
   prepare_icons();
   prepare_shortcuts();
+  prepare_special_files_suffixes();
   show_qtwebengine_dictionaries_warning_label();
   set_settings_path();
   slot_password_changed();
@@ -809,6 +815,11 @@ bool dooble_settings::has_dooble_credentials_temporary(void)
 	  setting("authentication_salt").toString().isEmpty() ||
 	  setting("authentication_salted_password").toString().isEmpty()) &&
     setting("credentials_enabled").toBool();
+}
+
+bool dooble_settings::is_special_file_suffix(const QString &suffix)
+{
+  return s_special_files_suffixes.contains(suffix.toLower().trimmed());
 }
 
 bool dooble_settings::reading_from_canvas_enabled(void)
@@ -1526,6 +1537,21 @@ void dooble_settings::prepare_shortcuts(void)
   QApplication::restoreOverrideCursor();
 }
 
+void dooble_settings::prepare_special_files_suffixes(void)
+{
+  s_special_files_suffixes.clear();
+
+  auto const text
+    (setting("special_files_suffixes").toString().toLower().trimmed());
+
+  foreach(auto const &i, text.split(','))
+    if(!i.trimmed().isEmpty())
+      s_special_files_suffixes[i.trimmed()] = 0;
+
+  if(s_special_files_suffixes.isEmpty())
+    s_special_files_suffixes["deskop"] = 0;
+}
+
 void dooble_settings::prepare_table_statistics(void)
 {
   m_ui.features_permissions_entries->setText
@@ -2068,6 +2094,8 @@ void dooble_settings::restore(bool read_database)
 	    m_ui.language->count()));
   m_ui.lefty_buttons->setChecked
     (s_settings.value("lefty_buttons", false).toBool());
+  m_ui.local_content_can_access_file_urls->setChecked
+    (s_settings.value("local_content_can_access_file_urls", false).toBool());
   m_ui.local_storage->setChecked
     (s_settings.value("local_storage", true).toBool());
   m_ui.main_menu_bar_visible->setChecked
@@ -2119,6 +2147,10 @@ void dooble_settings::restore(bool read_database)
     (s_settings.value("retain_session_tabs", false).toBool());
   m_ui.save_geometry->setChecked
     (s_settings.value("save_geometry", true).toBool());
+  m_ui.shell->setText
+    ((s_settings.value("shell", "bash").toString().trimmed() +
+      " " +
+      s_settings.value("shell_command_option", "-c").toString()).trimmed());
   m_ui.show_address_widget_completer->setChecked
     (s_settings.value("show_address_widget_completer", true).toBool());
   m_ui.show_hovered_links_tool_tips->setChecked
@@ -2131,6 +2163,9 @@ void dooble_settings::restore(bool read_database)
     (s_settings.value("show_new_downloads", true).toBool());
   m_ui.show_title_bar->setChecked
     (s_settings.value("show_title_bar", true).toBool());
+  m_ui.special_files_suffixes->setText
+    (s_settings.value("special_files_suffixes", "desktop").
+     toString().toLower().trimmed());
   m_ui.splash_screen->setChecked
     (s_settings.value("splash_screen", true).toBool());
   m_ui.tab_document_mode->setChecked
@@ -2300,6 +2335,9 @@ void dooble_settings::restore(bool read_database)
   QWebEngineSettings::defaultSettings()->setAttribute
     (QWebEngineSettings::JavascriptEnabled, m_ui.javascript->isChecked());
   QWebEngineSettings::defaultSettings()->setAttribute
+    (QWebEngineSettings::LocalContentCanAccessFileUrls,
+     m_ui.local_content_can_access_file_urls->isChecked());
+  QWebEngineSettings::defaultSettings()->setAttribute
     (QWebEngineSettings::LocalStorageEnabled, m_ui.local_storage->isChecked());
   QWebEngineSettings::defaultSettings()->setAttribute
     (QWebEngineSettings::PluginsEnabled, m_ui.web_plugins->isChecked());
@@ -2324,6 +2362,9 @@ void dooble_settings::restore(bool read_database)
      m_ui.javascript_access_clipboard->isChecked());
   dooble::s_default_web_engine_profile->settings()->setAttribute
     (QWebEngineSettings::JavascriptEnabled, m_ui.javascript->isChecked());
+  dooble::s_default_web_engine_profile->settings()->setAttribute
+    (QWebEngineSettings::LocalContentCanAccessFileUrls,
+     m_ui.local_content_can_access_file_urls->isChecked());
   dooble::s_default_web_engine_profile->settings()->setAttribute
     (QWebEngineSettings::LocalStorageEnabled, m_ui.local_storage->isChecked());
   dooble::s_default_web_engine_profile->settings()->setAttribute
@@ -2974,6 +3015,9 @@ void dooble_settings::slot_apply(void)
   QWebEngineSettings::defaultSettings()->setAttribute
     (QWebEngineSettings::JavascriptEnabled, m_ui.javascript->isChecked());
   QWebEngineSettings::defaultSettings()->setAttribute
+    (QWebEngineSettings::LocalContentCanAccessFileUrls,
+     m_ui.local_content_can_access_file_urls->isChecked());
+  QWebEngineSettings::defaultSettings()->setAttribute
     (QWebEngineSettings::LocalStorageEnabled, m_ui.local_storage->isChecked());
   QWebEngineSettings::defaultSettings()->setAttribute
     (QWebEngineSettings::PluginsEnabled, m_ui.web_plugins->isChecked());
@@ -3001,6 +3045,9 @@ void dooble_settings::slot_apply(void)
      m_ui.javascript_access_clipboard->isChecked());
   dooble::s_default_web_engine_profile->settings()->setAttribute
     (QWebEngineSettings::JavascriptEnabled, m_ui.javascript->isChecked());
+  dooble::s_default_web_engine_profile->settings()->setAttribute
+    (QWebEngineSettings::LocalContentCanAccessFileUrls,
+     m_ui.local_content_can_access_file_urls->isChecked());
   dooble::s_default_web_engine_profile->settings()->setAttribute
     (QWebEngineSettings::LocalStorageEnabled, m_ui.local_storage->isChecked());
   dooble::s_default_web_engine_profile->settings()->setAttribute
@@ -3140,6 +3187,9 @@ void dooble_settings::slot_apply(void)
     ("javascript_block_popups", m_ui.javascript_block_popups->isChecked());
   set_setting("language_index", m_ui.language->currentIndex());
   set_setting("lefty_buttons", m_ui.lefty_buttons->isChecked());
+  set_setting
+    ("local_content_can_access_file_urls",
+     m_ui.local_content_can_access_file_urls->isChecked());
   set_setting("local_storage", m_ui.local_storage->isChecked());
   set_setting("main_menu_bar_visible", m_ui.main_menu_bar_visible->isChecked());
   set_setting("main_menu_bar_visible_shortcut_index",
@@ -3155,6 +3205,11 @@ void dooble_settings::slot_apply(void)
 	      m_ui.relative_location_character->text().trimmed());
   set_setting("retain_session_tabs", m_ui.retain_session_tabs->isChecked());
   set_setting("save_geometry", m_ui.save_geometry->isChecked());
+  set_setting
+    ("shell", m_ui.shell->text().trimmed().split(' ').value(0).trimmed());
+  set_setting
+    ("shell_command_option",
+     m_ui.shell->text().trimmed().split(' ').value(1).trimmed());
   set_setting("show_address_widget_completer",
 	      m_ui.show_address_widget_completer->isChecked());
   set_setting("show_hovered_links_tool_tips",
@@ -3164,6 +3219,9 @@ void dooble_settings::slot_apply(void)
   set_setting("show_loading_gradient", m_ui.show_loading_gradient->isChecked());
   set_setting("show_new_downloads", m_ui.show_new_downloads->isChecked());
   set_setting("show_title_bar", m_ui.show_title_bar->isChecked());
+  set_setting
+    ("special_files_suffixes",
+     m_ui.special_files_suffixes->text().toLower().trimmed());
   set_setting("splash_screen", m_ui.splash_screen->isChecked());
   set_setting("tab_document_mode", m_ui.tab_document_mode->isChecked());
 
@@ -3207,6 +3265,7 @@ void dooble_settings::slot_apply(void)
     ("zoom_frame_location_index", m_ui.zoom_frame_location->currentIndex());
   prepare_application_fonts();
   prepare_icons();
+  prepare_special_files_suffixes();
   QApplication::restoreOverrideCursor();
   emit applied();
 }

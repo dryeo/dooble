@@ -26,6 +26,7 @@
 */
 
 #include <QDir>
+#include <QProcess>
 #include <QSplashScreen>
 #include <QWebEngineProfile>
 #include <QWebEngineSettings>
@@ -188,17 +189,16 @@ int main(int argc, char *argv[])
 	  i += 1;
 	else
 	  {
-	    auto url(QUrl::fromUserInput(argv[i]));
+	    QFileInfo const file_info(argv[i]);
+	    QUrl url;
 
-	    if(url.isValid() == false)
+	    if(file_info.isReadable())
+	      url = QUrl::fromUserInput(file_info.absoluteFilePath());
+	    else
 	      {
-		QFileInfo const file_info(argv[i]);
-
-		if(file_info.isReadable())
-		  url = QUrl::fromUserInput(file_info.absoluteFilePath());
+		url = QUrl::fromUserInput(argv[i]);
+		url.setScheme("https");
 	      }
-	    else if(url.scheme() == "http")
-	      url.setScheme("https");
 
 	    if(dooble_ui_utilities::allowed_url_scheme(url))
 	      urls << url;
@@ -479,6 +479,7 @@ int main(int argc, char *argv[])
   qRegisterMetaType<QListPairIconString> ("QListPairIconString");
   qRegisterMetaType<QListUrl> ("QListUrl");
   qRegisterMetaType<QListVectorByteArray> ("QListVectorByteArray");
+  qRegisterMetaType<QProcess::ExitStatus> ("QProcess::ExitStatus");
   qRegisterMetaType<QVector<qreal> > ("QVector<qreal>");
   qRegisterMetaType<Qt::SortOrder> ("Qt::SortOrder");
   qRegisterMetaType<dooble_charts::Properties> ("dooble_charts::Properties");
@@ -614,7 +615,8 @@ int main(int argc, char *argv[])
   QWebEngineSettings::defaultSettings()->setAttribute
     (QWebEngineSettings::JavascriptCanOpenWindows, true);
   QWebEngineSettings::defaultSettings()->setAttribute
-    (QWebEngineSettings::LocalContentCanAccessFileUrls, false);
+    (QWebEngineSettings::LocalContentCanAccessFileUrls,
+     dooble_settings::setting("local_content_can_access_file_urls").toBool());
   QWebEngineSettings::defaultSettings()->setAttribute
     (QWebEngineSettings::LocalStorageEnabled, true);
   QWebEngineSettings::defaultSettings()->setAttribute
@@ -633,7 +635,8 @@ int main(int argc, char *argv[])
   dooble::s_default_web_engine_profile->settings()->setAttribute
     (QWebEngineSettings::JavascriptCanOpenWindows, true);
   dooble::s_default_web_engine_profile->settings()->setAttribute
-    (QWebEngineSettings::LocalContentCanAccessFileUrls, false);
+    (QWebEngineSettings::LocalContentCanAccessFileUrls,
+     dooble_settings::setting("local_content_can_access_file_urls").toBool());
   dooble::s_default_web_engine_profile->settings()->setAttribute
     (QWebEngineSettings::ScreenCaptureEnabled, false);
 #ifndef DOOBLE_FREEBSD_WEBENGINE_MISMATCH

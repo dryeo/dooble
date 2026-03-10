@@ -354,7 +354,7 @@
                <x>0</x>
                <y>0</y>
                <width>642</width>
-               <height>1360</height>
+               <height>1404</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_19">
@@ -509,6 +509,36 @@
                  <bool>true</bool>
                 </property>
                </widget>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_32">
+                <item>
+                 <widget class="QLabel" name="label_47">
+                  <property name="text">
+                   <string>Dooble Awesome Shell</string>
+                  </property>
+                  <property name="buddy">
+                   <cstring>home_url</cstring>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLineEdit" name="shell">
+                  <property name="toolTip">
+                   <string>For example, &quot;bash -c&quot;. The shell name, a single space, and the shell's option for issuing a command.</string>
+                  </property>
+                  <property name="text">
+                   <string>bash -c</string>
+                  </property>
+                  <property name="placeholderText">
+                   <string>Shell &amp; Shell Command Option</string>
+                  </property>
+                  <property name="clearButtonEnabled">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
               </item>
               <item>
                <layout class="QHBoxLayout" name="horizontalLayout_17">
@@ -1200,7 +1230,7 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>642</width>
+               <width>636</width>
                <height>1157</height>
               </rect>
              </property>
@@ -1824,9 +1854,9 @@
              <property name="geometry">
               <rect>
                <x>0</x>
-               <y>-1208</y>
-               <width>642</width>
-               <height>3042</height>
+               <y>0</y>
+               <width>591</width>
+               <height>3118</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_16">
@@ -2521,6 +2551,16 @@
                </widget>
               </item>
               <item>
+               <widget class="QCheckBox" name="local_content_can_access_file_urls">
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Allows locally-loaded documents to access other local URLs.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>Local Content Can Access File URLs</string>
+                </property>
+               </widget>
+              </item>
+              <item>
                <widget class="QCheckBox" name="local_storage">
                 <property name="toolTip">
                  <string>HTML5 local storage.</string>
@@ -2618,6 +2658,33 @@
                    </size>
                   </property>
                  </spacer>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_31">
+                <item>
+                 <widget class="QLabel" name="label_56">
+                  <property name="text">
+                   <string>Special Files Suffixes</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLineEdit" name="special_files_suffixes">
+                  <property name="toolTip">
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Special logic for displaying contents of files having the listed suffixes. For example, desktop files. Please separate values with commas. The text is trimmed and then recorded in lowercase.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  </property>
+                  <property name="text">
+                   <string>desktop</string>
+                  </property>
+                  <property name="placeholderText">
+                   <string>Special Files Suffixes</string>
+                  </property>
+                  <property name="clearButtonEnabled">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
                 </item>
                </layout>
               </item>
@@ -3040,6 +3107,7 @@
   <tabstop>application_font</tabstop>
   <tabstop>display_application_font</tabstop>
   <tabstop>denote_private_widgets</tabstop>
+  <tabstop>shell</tabstop>
   <tabstop>home_url</tabstop>
   <tabstop>icon_set</tabstop>
   <tabstop>language</tabstop>
@@ -3124,9 +3192,11 @@
   <tabstop>javascript_disable</tabstop>
   <tabstop>remove_all_javascript_disable</tabstop>
   <tabstop>remove_selected_javascript_disable</tabstop>
+  <tabstop>local_content_can_access_file_urls</tabstop>
   <tabstop>local_storage</tabstop>
   <tabstop>dictionaries</tabstop>
   <tabstop>relative_location_character</tabstop>
+  <tabstop>special_files_suffixes</tabstop>
   <tabstop>temporarily_disable_javascript</tabstop>
   <tabstop>zoom</tabstop>
   <tabstop>global_user_agent</tabstop>

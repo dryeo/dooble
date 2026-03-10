@@ -42,6 +42,7 @@ Completed Items
 - Creating new tabs and windows requires sophistication.
 - Ctrl + W shortcuts.
 - Custom icon sets. Icons from themes.
+- DASH: various shells. BASH included.
 - Debian distribution.
 - Delete temporary parent cookie domains having zero children.
 - Depict current tab on tabs pull-down menu.
@@ -62,6 +63,7 @@ Completed Items
 - Do not store certificate exceptions for private windows.
 - Document the Microsoft Studio compilation process.
 - Documentation.
+- Dooble Awesome Shell (dash).
 - Download gopher content.
   (gopher://gopher.quux.org/1Software/Operating Systems/Unix/Linux)
 - Gopher text search.
@@ -227,6 +229,7 @@ Remaining Items
           multiple data sources
 	  removal of recorded curves
 	  reset properties
+- DASH: replace QProcess with fork().
 - Default browser on MacOS.
 - Element-selection option.
 - Fancy completer.
