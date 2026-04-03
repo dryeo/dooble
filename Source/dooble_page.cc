@@ -1566,7 +1566,7 @@ void dooble_page::prepare_standard_menus(void)
   action = menu->addAction(tr("Dooble Awesome Shell (DASH)"),
 			   this,
 			   SIGNAL(show_dash(void)));
-#ifndef Q_OS_UNIX
+#if !defined Q_OS_UNIX && (!defined Q_OS_OS2 || (QT_VERSION > QT_VERSION_CHECK(6, 0, 0)))
   action->setEnabled(false);
 #endif
 
