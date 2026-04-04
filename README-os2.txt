@@ -48,8 +48,8 @@ System Requirements
   unloaded from high memory.
 
 
-Installing Dooble
------------------
+Installing Dooble-Qt5
+---------------------
 
 Installation of the browser is best done in the RPM/YUM environment. The
 easiest way is to use the graphical front-end for RPM/YUM called Arca Noae
@@ -77,11 +77,39 @@ Step-by-step installation instructions:
 Note that with all the updates you need to install and Dooble browser itself
 you may need to download a few hundred megabytes.
 
+Fixes
+-----
+
+  Some fixes have been released for Qt5 and Dooble,
+  ftp://dry@ftp.os2voice.org/tmp/Qt5libs-2025-01-09.zip
+  "These DLL's contain the Window Title fix from Rich. Basically uses utf8
+  to display the window title so various other nls titles look correct."
+
+  ftp://dry@ftp.os2voice.org/tmp/Qt5WebC.7z
+  "This dll has the fix for Dooble-Qt5 loading files bug
+  Thanks to dmik"
+
+  Replace the corrsponding DLL's in @unixroot/usr/lib
+  Above FTP site uses user:dry password:your email
+
+Dooble-Qt6
+----------
+
+  Voice has released an experimental WPI of Dooble-Qt6
+  https://rpm.os2voice.org/warpin/experimental/
+  Note that it is large at 175 MB
+  Newer Dooble-Qt6 builds can be used by replacing the exe.
+  Builds available at ftp://dry@ftp.os2voice.org/dooble/
+  With some quick builds at ftp://dry@ftp.os2voice.org/tmp/
+
 Dictionary support
 ------------------
 
   Currently dictionary files need to be installed in qtwebengine_dictionaries
   as a sudirectory of where the Dooble executable lives.
+  Note, this is currently broken. Instead use the environment setting
+  QTWEBENGINE_DICTIONARIES_PATH. For example,
+  SET QTWEBENGINE_DICTIONARIES_PATH=%UNIXROOT%\usr\bin\qtwebengine_dictionaries
   Usually @unixroot\usr\bin\qtwebengine_dictionaries and needs to be manually
   created.
   Dictionaries need to be in bdic format.
@@ -90,6 +118,39 @@ Dictionary support
   Run it something like,
   X:\usr\lib\qt5\bin\qwebengine_convert_dict.exe ./en_CA.dic ./en_CA.bdic
   Ignore delta not found errors.
+
+Other Environment Variables
+---------------------------
+
+  "DOOBLE_HOME" can be used to use a different profile from the default of
+  %HOME%\.dooble.
+  "DOOBLE_TRANSLATIONS_PATH" for the location of the translations.
+  Translations can be downloaded from
+  ftp://dry@ftp.os2voice.org/dooble/Dooble_Translations.zip
+  Dooble can use "XDG_CONFIG_HOME" and "XDG_DATA_HOME" as well.
+  "QTWEBENGINE_CHROMIUM_FLAGS" can be used to pass Chromium options.
+  See https://peter.sh/experiments/chromium-command-line-switches/
+
+Command Line Options
+--------------------
+
+  --help for all command line options, redirect stderr to capture the output,
+  for example "dooble.exe 2> dooble.help"
+  --attach for launching a different instance of Dooble
+  --disable-javascript
+  --full-screen
+  --help
+  --load-url URL
+
+Accepted / Blocked Domains
+--------------------------
+
+  Under the Tools menu is Accepted / Blocked Domains. This can be used to import
+  a list of domains to be blocked for ad blocking purposes.
+  ftp://dry@ftp.os2voice.org/dooble/dooble_accepted_or_blocked_domains.zip and
+  ftp://dry@ftp.os2voice.org/dooble/dooble_filter.zip
+  Contain lists of domains to block. If required use User Name dry and your email
+  as password.
 
 Known Limitations
 -----------------
