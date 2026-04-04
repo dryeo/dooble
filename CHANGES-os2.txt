@@ -4,6 +4,17 @@ History of OS/2-specific changes for Dooble
 This file contains only OS/2-specific changes. Dooble's own changes are listed
 under Dooble's "Help -> Release Notes" main menu entry.
 
+Version 2026.03.31 (2026.03.31)
+-------------------------------
+- Dry Build, source updated to 2026.03.31
+- Enable DASH (Dooble Awesome Shell) on OS/2, only on Qt5
+- Documentation updates
+
+Version 2026.03.09 (2026.03.09)
+-------------------------------
+- Dry Build, source updated to 2026.03.09
+- Tab widget fix applied upstream
+
 Version 2025.11.25 (2025.11.25)
 -------------------------------
 - Dry Build, source updated to 2025.11.25
