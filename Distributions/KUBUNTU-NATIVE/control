@@ -1,19 +1,13 @@
-Architecture: arm64
-Depends: libqt6charts6,
-	 libqt6core6,
-	 libqt6dbus6,
+Architecture: amd64
+Depends: libgpgme45,
+	 libqt6charts6,
+	 libqt6core6t64,
 	 libqt6gui6,
 	 libqt6network6,
-	 libqt6opengl6,
-	 libqt6openglwidgets6,
-	 libqt6positioning6,
 	 libqt6printsupport6,
 	 libqt6qml6,
-	 libqt6qmlmodels6,
-	 libqt6quick6,
-	 libqt6quickwidgets6,
 	 libqt6sql6,
-	 libqt6webchannel6,
+	 libqt6sql6-sqlite,
 	 libqt6webenginecore6,
 	 libqt6webenginewidgets6,
 	 libqt6widgets6
@@ -21,7 +15,7 @@ Maintainer: f83043e79dc03a0abfbcbc376879a97d66f2cacb@protonmail.ch
 Package: Dooble
 Priority: optional
 Section: Internet
-Version: 2025.11.25
+Version: 2026.05.15
 Description: Dooble Web Browser
- Welcome to the Dooble Web Browser on PiOS!
+ Welcome to the Dooble Web Browser!
  A dooble.desktop file will also be installed in /usr/share/applications/.

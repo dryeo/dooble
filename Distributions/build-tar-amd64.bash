@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 # Alexis Megas.
 
+if [ ! -e "~/Qt/6.8.3/gcc_64/lib" ]
+then
+    echo "The directory ~/Qt/6.8.3/gcc_64/lib does not exist."
+    exit 1
+fi
+
 if [ ! -r dooble.pro ]
 then
     echo "Please execute $0 from the primary directory."
@@ -66,6 +72,6 @@ find ./dooble/plugins -name '*.so' -exec chmod -x {} \;
 
 cp $(ldd ./Dooble | awk '{print $3}' | grep -e '^/') ./dooble/Lib/.
 chmod -x,g+rw ./dooble/Lib/*
-tar -cvz -f Dooble-2025.11.25_amd64.tar.gz ./dooble
+tar -cvz -f Dooble-2026.05.15_amd64.tar.gz ./dooble
 make distclean
 rm -fr ./dooble

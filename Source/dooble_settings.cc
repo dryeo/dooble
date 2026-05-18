@@ -329,6 +329,7 @@ dooble_settings::dooble_settings(void):dooble_main_window()
   s_settings["application_font"] = false;
   s_settings["auto_hide_tab_bar"] = false;
   s_settings["auto_load_images"] = true;
+  s_settings["back_forward_cache"] = false;
   s_settings["block_third_party_cookies"] = true;
   s_settings["browsing_history_days"] = 15;
   s_settings["cache_size"] = 0;
@@ -1267,6 +1268,8 @@ void dooble_settings::prepare_application_fonts(void)
 	font.setBold(before);
 	widget->updateGeometry();
       }
+
+  m_ui.scrollArea->setMinimumWidth(50 + m_ui.cache->sizeHint().width());
 }
 
 void dooble_settings::prepare_fonts(void)
@@ -2016,6 +2019,14 @@ void dooble_settings::restore(bool read_database)
     (s_settings.value("application_font", false).toBool());
   m_ui.automatic_loading_of_images->setChecked
     (s_settings.value("auto_load_images", true).toBool());
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 10, 0))
+  m_ui.back_forward_cache->setChecked
+    (s_settings.value("back_forward_cache", false).toBool());
+#else
+  m_ui.back_forward_cache->setChecked(false);
+  m_ui.back_forward_cache->setEnabled(false);
+  m_ui.back_forward_cache->setToolTip(tr("Requires Qt 6.10 or newer."));
+#endif
   m_ui.block_third_party_cookies->setChecked
     (s_settings.value("block_third_party_cookies", true).toBool());
   m_ui.browsing_history->setValue
@@ -2279,7 +2290,11 @@ void dooble_settings::restore(bool read_database)
       file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     else
       {
-	file.open(QIODevice::Truncate | QIODevice::WriteOnly);
+	file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+
+	if(!file.open(QIODevice::Truncate | QIODevice::WriteOnly))
+	  qDebug() << tr("Cannot open %1 for writing.").arg(file.fileName());
+
 	file.setPermissions(QFileDevice::ReadOwner);
       }
   }
@@ -2357,6 +2372,11 @@ void dooble_settings::restore(bool read_database)
   dooble::s_default_web_engine_profile->settings()->setAttribute
     (QWebEngineSettings::AutoLoadImages,
      m_ui.automatic_loading_of_images->isChecked());
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 10, 0))
+  dooble::s_default_web_engine_profile->settings()->setAttribute
+    (QWebEngineSettings::BackForwardCacheEnabled,
+     m_ui.back_forward_cache->isChecked());
+#endif
   dooble::s_default_web_engine_profile->settings()->setAttribute
     (QWebEngineSettings::JavascriptCanAccessClipboard,
      m_ui.javascript_access_clipboard->isChecked());
@@ -3037,6 +3057,11 @@ void dooble_settings::slot_apply(void)
   dooble::s_default_web_engine_profile->settings()->setAttribute
     (QWebEngineSettings::AutoLoadImages,
      m_ui.automatic_loading_of_images->isChecked());
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 10, 0))
+  dooble::s_default_web_engine_profile->settings()->setAttribute
+    (QWebEngineSettings::BackForwardCacheEnabled,
+     m_ui.back_forward_cache->isChecked());
+#endif
   dooble::s_default_web_engine_profile->settings()->setAttribute
     (QWebEngineSettings::DnsPrefetchEnabled,
      m_ui.dns_prefetch->isChecked());
@@ -3120,7 +3145,11 @@ void dooble_settings::slot_apply(void)
       file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     else
       {
-	file.open(QIODevice::Truncate | QIODevice::WriteOnly);
+	file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+
+	if(!file.open(QIODevice::Truncate | QIODevice::WriteOnly))
+	  qDebug() << tr("Cannot open %1 for writing.").arg(file.fileName());
+
 	file.setPermissions(QFileDevice::ReadOwner);
       }
   }
@@ -3140,6 +3169,7 @@ void dooble_settings::slot_apply(void)
   set_setting("application_font", m_ui.application_font->isChecked());
   set_setting
     ("auto_load_images", m_ui.automatic_loading_of_images->isChecked());
+  set_setting("back_forward_cache", m_ui.back_forward_cache->isChecked());
   set_setting
     ("block_third_party_cookies", m_ui.block_third_party_cookies->isChecked());
   set_setting("browsing_history_days", m_ui.browsing_history->value());

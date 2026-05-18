@@ -198,7 +198,7 @@ dict.files += $$DICTIONARIES/$${base_path}.dic
 }
 }
 
-dictoolbuild.CONFIG = no_link target_predeps
+dictoolbuild.CONFIG = no_clean no_link target_predeps
 dictoolbuild.commands = $${CONVERT_DICT} ${QMAKE_FILE_IN} ${QMAKE_FILE_OUT}
 dictoolbuild.depends = ${QMAKE_FILE_PATH}/${QMAKE_FILE_BASE}.aff
 dictoolbuild.input = dict.files
@@ -207,6 +207,14 @@ dictoolbuild.output = $${WEB_DICTIONARIES}/${QMAKE_FILE_BASE}.bdic
 
 build_deb.bash =
 
+freebsd-* {
+exists(/usr/local/include/gpgme.h) {
+DEFINES += DOOBLE_PEEKABOO
+LIBS += -lgpgme
+message("Discovered gpgme.h. Peekaboo activated!")
+}
+}
+
 linux-* {
 exists(/usr/bin/dpkg-deb) {
 }
@@ -214,6 +222,7 @@ exists(/usr/bin/dpkg-deb) {
 exists(/usr/include/gpgme.h) {
 DEFINES += DOOBLE_PEEKABOO
 LIBS += -lgpgme
+message("Discovered gpgme.h. Peekaboo activated!")
 }
 }
 
@@ -238,7 +247,7 @@ DEFINES         -= DOOBLE_MMAN_PRESENT
 }
 
 CONFIG		+= qt release warn_on
-DEFINES         += DOOBLE_REGISTER_JAR_SCHEME QT_DEPRECATED_WARNINGS
+DEFINES         += DOOBLE_REGISTER_JAR_SCHEME
 LANGUAGE	= C++
 QT		+= concurrent \
                    gui \
@@ -362,10 +371,7 @@ QMAKE_CXXFLAGS_RELEASE += -Wno-int-in-bool-context
 QMAKE_CXXFLAGS_RELEASE -= -O2
 }
 
-QMAKE_DISTCLEAN += -r qtwebengine_dictionaries \
-                   .qmake.cache \
-                   .qmake.stash \
-                   Temporary
+QMAKE_DISTCLEAN += -r .qmake.cache .qmake.stash Temporary
 
 isEmpty(CONVERT_DICT) {
 } else {
