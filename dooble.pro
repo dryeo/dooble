@@ -300,6 +300,10 @@ QMAKE_CXXFLAGS_RELEASE += -O3 \
                           -std=c++17
 QMAKE_CXXFLAGS_RELEASE -= -O2
 } else:macx {
+contains(QMAKE_HOST.arch, x86_64) {
+QMAKE_APPLE_DEVICE_ARCHS = arm64 x86_64
+}
+
 QMAKE_CXXFLAGS_RELEASE += -O3 \
                           -Wall \
                           -Wcast-align \
@@ -324,6 +328,27 @@ QMAKE_MACOSX_DEPLOYMENT_TARGET = 12.0
 versionAtLeast(QT_VERSION, 6.0.0) {
 QMAKE_LFLAGS += /entry:mainCRTStartup
 }
+# Not using QMAKE_CXXFLAGS_RELEASE because it will override O1 and W4.
+msvc:QMAKE_CXXFLAGS_WARN_ON -= /O2 \
+                               /W3
+msvc:QMAKE_CXXFLAGS_WARN_ON += /O1 \
+                               /W4 \
+                               /wd4456 \
+                               /wd4457 \
+                               /wd4458
+QMAKE_CXXFLAGS_RELEASE += /GA \
+                          /GS \
+                          /GT \
+                          /QIntel-jcc-erratum \
+                          /Qspectre-jmp \
+                          /Qspectre-load \
+                          /WX \
+                          /external:W0 \
+                          /external:anglebrackets \
+                          /guard:cf \
+                          /guard:ehcont \
+                          /permissive- \
+                          /std:c++17
 } else {
 QMAKE_CXXFLAGS_RELEASE += -O3 \
                           -Wall \

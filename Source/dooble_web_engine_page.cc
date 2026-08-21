@@ -43,14 +43,35 @@ dooble_web_engine_page::dooble_web_engine_page
 {
   m_certificate_error_url = QUrl();
   m_is_private = is_private;
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+  connect(this,
+	  SIGNAL(certificateError(const QWebEngineCertificateError &)),
+	  this,
+	  SLOT(slot_certificate_error(const QWebEngineCertificateError &)));
+#endif
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 4, 0))
+  connect
+    (this,
+     SIGNAL(fileSystemAccessRequested(QWebEngineFileSystemAccessRequest)),
+     this,
+     SLOT(slot_file_system_access_requested
+	 (QWebEngineFileSystemAccessRequest)));
+#endif
   connect(this,
 	  SIGNAL(fullScreenRequested(QWebEngineFullScreenRequest)),
 	  this,
 	  SLOT(slot_full_screen_requested(QWebEngineFullScreenRequest)));
   connect(this,
+	  SIGNAL(loadFinished(bool)),
+	  this,
+	  SLOT(slot_load_finished(bool)));
+  connect(this,
 	  SIGNAL(loadStarted(void)),
 	  this,
 	  SLOT(slot_load_started(void)));
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+  connect_certificate_error_signals();
+#endif
 }
 
 dooble_web_engine_page::dooble_web_engine_page(QWidget *parent):
@@ -58,14 +79,35 @@ dooble_web_engine_page::dooble_web_engine_page(QWidget *parent):
 {
   m_certificate_error_url = QUrl();
   m_is_private = false;
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+  connect(this,
+	  SIGNAL(certificateError(const QWebEngineCertificateError &)),
+	  this,
+	  SLOT(slot_certificate_error(const QWebEngineCertificateError &)));
+#endif
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 4, 0))
+  connect
+    (this,
+     SIGNAL(fileSystemAccessRequested(QWebEngineFileSystemAccessRequest)),
+     this,
+     SLOT(slot_file_system_access_requested
+	 (QWebEngineFileSystemAccessRequest)));
+#endif
   connect(this,
 	  SIGNAL(fullScreenRequested(QWebEngineFullScreenRequest)),
 	  this,
 	  SLOT(slot_full_screen_requested(QWebEngineFullScreenRequest)));
   connect(this,
+	  SIGNAL(loadFinished(bool)),
+	  this,
+	  SLOT(slot_load_finished(bool)));
+  connect(this,
 	  SIGNAL(loadStarted(void)),
 	  this,
 	  SLOT(slot_load_started(void)));
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+  connect_certificate_error_signals();
+#endif
 }
 
 dooble_web_engine_page::~dooble_web_engine_page()
@@ -158,9 +200,21 @@ bool dooble_web_engine_page::acceptNavigationRequest(const QUrl &url,
   return true;
 }
 
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
 bool dooble_web_engine_page::certificateError
 (const QWebEngineCertificateError &certificate_error)
 {
+  return certificate_error_implementation(certificate_error);
+}
+#endif
+
+bool dooble_web_engine_page::certificate_error_implementation
+(const QWebEngineCertificateError &certificate_error)
+{
+  /*
+  ** Returns true if the certificate should be accepted.
+  */
+
   if(certificate_error.isOverridable())
     {
       auto const url
@@ -190,9 +244,9 @@ bool dooble_web_engine_page::certificateError
 	    layout->itemAt(i)->widget()->setVisible(false);
 
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-      m_certificate_error = certificate_error.errorDescription();
+      m_certificate_error_string = certificate_error.errorDescription();
 #else
-      m_certificate_error = certificate_error.description();
+      m_certificate_error_string = certificate_error.description();
 #endif
       m_certificate_error_url = url;
 
@@ -261,9 +315,9 @@ bool dooble_web_engine_page::certificateError
 	(dooble_ui_utilities::simplified_url(certificate_error.url()));
 
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-      m_certificate_error = certificate_error.errorDescription();
+      m_certificate_error_string = certificate_error.errorDescription();
 #else
-      m_certificate_error = certificate_error.description();
+      m_certificate_error_string = certificate_error.description();
 #endif
       m_certificate_error_url = url;
 
@@ -300,11 +354,79 @@ bool dooble_web_engine_page::certificateError
   return false;
 }
 
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+void dooble_web_engine_page::connect_certificate_error_signals(void)
+{
+  connect(this,
+	  SIGNAL(accept_certificate(void)),
+	  this,
+	  SLOT(slot_accept_certificate(void)),
+	  Qt::UniqueConnection);
+  connect(this,
+	  SIGNAL(reject_certificate(void)),
+	  this,
+	  SLOT(slot_reject_certificate(void)),
+	  Qt::UniqueConnection);
+}
+#endif
+
 void dooble_web_engine_page::resize_certificate_error_widget(void)
 {
   if(m_certificate_error_widget && view())
     m_certificate_error_widget->resize(view()->size());
 }
+
+void dooble_web_engine_page::slot_accept_certificate(void)
+{
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+  QMutableMultiHashIterator<QString, QWebEngineCertificateError> it
+    (m_certificate_errors);
+
+  while(it.hasNext())
+    {
+      it.next();
+
+      if(it.key() == "accept" || it.key() == "defer")
+	{
+	  it.value().acceptCertificate();
+	  it.remove();
+	}
+    }
+#endif
+}
+
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+void dooble_web_engine_page::slot_certificate_error
+(const QWebEngineCertificateError &certificate_error)
+{
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 8, 0))
+  if(certificate_error.isMainFrame() == false)
+    {
+      m_certificate_errors.insert("reject", certificate_error);
+      emit reject_certificate();
+      return;
+    }
+#endif
+
+  if(m_certificate_errors.size() > 0)
+    /*
+    ** Review only a single certificate.
+    */
+
+    return;
+
+  if(certificate_error_implementation(certificate_error))
+    {
+      m_certificate_errors.insert("accept", certificate_error);
+      emit accept_certificate();
+    }
+  else
+    {
+      m_certificate_errors.insert("defer", certificate_error);
+      emit reject_certificate();
+    }
+}
+#endif
 
 void dooble_web_engine_page::slot_certificate_exception_accepted(void)
 {
@@ -312,17 +434,26 @@ void dooble_web_engine_page::slot_certificate_exception_accepted(void)
     {
       profile()->setProperty
 	(("certificate_exception_" + m_certificate_error_url.toString()).
-	 toStdString().data(), m_certificate_error);
+	 toStdString().data(), m_certificate_error_string);
       profile()->setProperty
 	(("certificate_exception_" + m_certificate_error_url.toString() + "/").
-	 toStdString().data(), m_certificate_error);
+	 toStdString().data(), m_certificate_error_string);
     }
   else
     dooble_certificate_exceptions_menu_widget::exception_accepted
-      (m_certificate_error, m_certificate_error_url);
+      (m_certificate_error_string, m_certificate_error_url);
 
   emit certificate_exception_accepted(url());
+  slot_accept_certificate();
 }
+
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 4, 0))
+void dooble_web_engine_page::slot_file_system_access_requested
+(QWebEngineFileSystemAccessRequest request)
+{
+  request.reject();
+}
+#endif
 
 void dooble_web_engine_page::slot_full_screen_requested
 (QWebEngineFullScreenRequest full_screen_request)
@@ -339,10 +470,30 @@ void dooble_web_engine_page::slot_full_screen_requested
     }
 }
 
+void dooble_web_engine_page::slot_load_finished(bool ok)
+{
+  Q_UNUSED(ok);
+
+  auto state = true;
+
+  if(m_certificate_error_widget)
+    state = false;
+
+  auto layout = qobject_cast<QLayout *> (view()->layout());
+
+  if(layout)
+    for(int i = 0; i < layout->count(); i++)
+      if(layout->itemAt(i) && layout->itemAt(i)->widget())
+	layout->itemAt(i)->widget()->setVisible(state);
+}
+
 void dooble_web_engine_page::slot_load_started(void)
 {
-  m_certificate_error = QString();
+  m_certificate_error_string = QString();
   m_certificate_error_url = QUrl();
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+  m_certificate_errors.clear();
+#endif
 
   if(m_certificate_error_widget)
     {
@@ -354,11 +505,32 @@ void dooble_web_engine_page::slot_load_started(void)
       if(layout)
 	layout->removeWidget(m_certificate_error_widget);
 
-      m_certificate_error_widget->deleteLater();
+      delete m_certificate_error_widget;
 
       if(layout)
 	for(int i = 0; i < layout->count(); i++)
 	  if(layout->itemAt(i) && layout->itemAt(i)->widget())
 	    layout->itemAt(i)->widget()->setVisible(true);
     }
+}
+
+void dooble_web_engine_page::slot_reject_certificate(void)
+{
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+  QMutableMultiHashIterator<QString, QWebEngineCertificateError> it
+    (m_certificate_errors);
+
+  while(it.hasNext())
+    {
+      it.next();
+
+      if(it.key() == "defer")
+	it.value().rejectCertificate();
+      else if(it.key() == "reject")
+	{
+	  it.value().rejectCertificate();
+	  it.remove();
+	}
+    }
+#endif
 }

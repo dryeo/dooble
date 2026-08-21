@@ -29,6 +29,9 @@
 #define dooble_web_engine_page_h
 
 #include <QPointer>
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 4, 0))
+#include <QWebEngineFileSystemAccessRequest>
+#endif
 #include <QWebEngineFullScreenRequest>
 #include <QWebEnginePage>
 
@@ -54,27 +57,51 @@ class dooble_web_engine_page: public QWebEnginePage
   bool acceptNavigationRequest(const QUrl &url,
 			       NavigationType type,
 			       bool is_main_frame);
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
   bool certificateError(const QWebEngineCertificateError &certificate_error);
+#endif
 
  private:
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+  QMultiHash<QString, QWebEngineCertificateError>
+    m_certificate_errors; // Will contain a single entry.
+#endif
   QPointer<QWidget> m_certificate_error_widget;
-  QString m_certificate_error;
+  QString m_certificate_error_string;
   QUrl m_certificate_error_url;
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
   QWidget *view(void) const;
 #endif
   Ui_dooble_certificate_exceptions_widget m_ui;
   bool m_is_private;
+  bool certificate_error_implementation
+    (const QWebEngineCertificateError &certificate_error);
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+  void connect_certificate_error_signals(void);
+#endif
 
  private slots:
+  void slot_accept_certificate(void);
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+  void slot_certificate_error
+    (const QWebEngineCertificateError &certificate_error);
+#endif
   void slot_certificate_exception_accepted(void);
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 4, 0))
+  void slot_file_system_access_requested
+    (QWebEngineFileSystemAccessRequest request);
+#endif
   void slot_full_screen_requested
     (QWebEngineFullScreenRequest full_screen_request);
+  void slot_load_finished(bool ok);
   void slot_load_started(void);
+  void slot_reject_certificate(void);
 
  signals:
+  void accept_certificate(void);
   void certificate_exception_accepted(const QUrl &url);
   void loading(const QUrl &url);
+  void reject_certificate(void);
   void show_full_screen(bool state);
 };
 
