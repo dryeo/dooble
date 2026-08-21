@@ -4,6 +4,13 @@ History of OS/2-specific changes for Dooble
 This file contains only OS/2-specific changes. Dooble's own changes are listed
 under Dooble's "Help -> Release Notes" main menu entry.
 
+Version 2026.08.21 (2026.08.21)
+-------------------------------
+- Dry Build, source updated to 2026.08.21
+- Basically the same as the official LTS 2026.08.20 release with a Qt5 fix (ticket #278).
+- New Settings -> Web -> Spell Checkers -> QTWEBENGINE_DICTIONARIES_PATH.
+- The new setting is recorded in a new dooble.ini file. GitHub ticket #271
+
 Version 2026.03.31 (2026.03.31)
 -------------------------------
 - Dry Build, source updated to 2026.03.31
