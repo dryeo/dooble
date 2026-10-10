@@ -28,6 +28,7 @@
 #include <QFileDialog>
 #include <QInputDialog>
 #include <QKeyEvent>
+#include <QShowEvent>
 #include <QSqlQuery>
 #include <QtConcurrent>
 
@@ -312,7 +313,9 @@ void dooble_accepted_or_blocked_domains::populate(void)
 
 	    query.setForwardOnly(true);
 
-	    if(query.exec("SELECT domain, state, OID "
+	    if(query.exec("SELECT SUBSTR(domain, 1, 10000), "
+			  "SUBSTR(state, 1, 1000), "
+			  "OID "
 			  "FROM dooble_accepted_or_blocked_domains"))
 	      while(query.next())
 		{
@@ -393,9 +396,14 @@ void dooble_accepted_or_blocked_domains::populate(void)
 	  SIGNAL(itemChanged(QTableWidgetItem *)),
 	  this,
 	  SLOT(slot_item_changed(QTableWidgetItem *)));
-  m_ui.table->setSortingEnabled(true);
-  m_ui.table->sortItems
-    (1, m_ui.table->horizontalHeader()->sortIndicatorOrder());
+
+  if(isVisible())
+    {
+      m_ui.table->setSortingEnabled(true);
+      m_ui.table->sortItems
+	(1, m_ui.table->horizontalHeader()->sortIndicatorOrder());
+    }
+
   QApplication::restoreOverrideCursor();
 }
 
@@ -425,8 +433,11 @@ void dooble_accepted_or_blocked_domains::populate_exceptions(void)
 
 	    query.setForwardOnly(true);
 
-	    if(query.exec("SELECT state, url, OID "
-			  "FROM dooble_accepted_or_blocked_domains_exceptions"))
+	    if(query.exec("SELECT SUBSTR(state, 1, 1000), "
+			  "SUBSTR(url, 1, 10000), "
+			  "OID "
+			  "FROM "
+			  "dooble_accepted_or_blocked_domains_exceptions"))
 	      while(query.next())
 		{
 		  auto data1
@@ -787,6 +798,14 @@ void dooble_accepted_or_blocked_domains::show(void)
 			      toByteArray()));
 
   dooble_main_window::show();
+}
+
+void dooble_accepted_or_blocked_domains::showEvent(QShowEvent *event)
+{
+  dooble_main_window::showEvent(event);
+  m_ui.table->setSortingEnabled(true);
+  m_ui.table->sortItems
+    (1, m_ui.table->horizontalHeader()->sortIndicatorOrder());
 }
 
 void dooble_accepted_or_blocked_domains::show_normal(QWidget *parent)

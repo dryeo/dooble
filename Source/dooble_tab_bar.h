@@ -91,10 +91,12 @@ class dooble_tab_bar: public QTabBar
   void open_tab_as_new_private_window(int index);
   void open_tab_as_new_window(int index);
   void pin_tab(bool state, int index);
+  void reload_all_tabs(void);
   void reload_tab(int index);
   void reload_tab_periodically(int index, int seconds);
   void set_visible_corner_button(bool state);
   void show_corner_widget(bool state);
+  void stop_loading_all_tabs(void);
 };
 
 #endif

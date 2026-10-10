@@ -161,6 +161,7 @@ Completed Items
 - Reduce cookie_added() signals.
 - Refresh page every 15, 30, 45, or 60 seconds.
 - Release notes.
+- Reload all tabs.
 - Remove Headers from /Applications/Dooble.d/Dooble.app.
 - Remove const bool, const int, etc. from method parameters. Not necessary.
 - Remove m_history objects in the purge() method.
@@ -236,7 +237,22 @@ Remaining Items
 - Future Poly1305.
 - HMAC or KMAC.
 - Inspect all available URLs when intercepting requests. Content blocking.
-- Prevent SQL query text overflow.
+- New table widget for miscellaneous options.
+- Optional synchronous pragma.
+- Prevent SQL query text overflow:
+  Source/dooble.cc
+  Source/dooble_accepted_or_blocked_domains.cc (Completed)
+  Source/dooble_certificate_exceptions.cc (Completed)
+  Source/dooble_certificate_exceptions_menu_widget.cc
+  Source/dooble_charts.cc (Completed)
+  Source/dooble_cookies.cc (Completed)
+  Source/dooble_downloads.cc (Completed)
+  Source/dooble_favicons.cc
+  Source/dooble_history.cc
+  Source/dooble_javascript.cc (Completed)
+  Source/dooble_search_engines_popup.cc
+  Source/dooble_settings.cc
+  Source/dooble_style_sheet.cc (Completed)
 - Replace apt with snap.
 - Shortcuts browser.
 - Threefish tweak.

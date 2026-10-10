@@ -936,6 +936,11 @@ void dooble::connect_signals(void)
 	  SLOT(slot_pin_tab(bool, int)),
 	  Qt::UniqueConnection);
   connect(m_ui.tab,
+	  SIGNAL(reload_all_tabs(void)),
+	  this,
+	  SLOT(slot_reload_all_tabs(void)),
+	  Qt::UniqueConnection);
+  connect(m_ui.tab,
 	  SIGNAL(reload_tab(int)),
 	  this,
 	  SLOT(slot_reload_tab(int)),
@@ -944,6 +949,11 @@ void dooble::connect_signals(void)
 	  SIGNAL(reload_tab_periodically(int, int)),
 	  this,
 	  SLOT(slot_reload_tab_periodically(int, int)),
+	  Qt::UniqueConnection);
+  connect(m_ui.tab,
+	  SIGNAL(stop_loading_all_tabs(void)),
+	  this,
+	  SLOT(slot_stop_loading_all_tabs(void)),
 	  Qt::UniqueConnection);
   connect(m_ui.tab,
 	  SIGNAL(tabCloseRequested(int)),
@@ -3291,7 +3301,7 @@ void dooble::slot_about_to_show_main_menu(void)
 	    m_ui.menu_edit->addActions(m->actions().at(1)->menu()->actions());
 	  else if(m_ui.menu_file == menu && m->actions().at(1)->menu())
 	    {
-	      m_ui.menu_file->addActions(m->actions()[0]->menu()->actions());
+	      m_ui.menu_file->addActions(m->actions().at(0)->menu()->actions());
 
 	      if(page && page->action_close_tab())
 		page->action_close_tab()->setEnabled(tabs_closable());
@@ -4753,7 +4763,7 @@ void dooble::slot_print_preview(void)
 
 void dooble::slot_quit_dooble(void)
 {
-  if(!can_exit(dooble::CanExit::CAN_EXIT_SLOT_QUIT_DOOBLE))
+  if(sender() && !can_exit(dooble::CanExit::CAN_EXIT_SLOT_QUIT_DOOBLE))
     return;
 
   if(!m_is_cute && !m_is_javascript_dialog)
@@ -4829,6 +4839,17 @@ void dooble::slot_read_local_socket(void)
 	      page->reload_periodically(reload_periodically);
 	    }
 	}
+    }
+}
+
+void dooble::slot_reload_all_tabs(void)
+{
+  for(int i = 0; i < m_ui.tab->count(); i++)
+    {
+      auto page = qobject_cast<dooble_page *> (m_ui.tab->widget(i));
+
+      if(page)
+	page->reload();
     }
 }
 
@@ -5471,6 +5492,17 @@ void dooble::slot_show_site_cookies(void)
   s_cookies_window->show_normal(this);
   s_cookies_window->activateWindow();
   s_cookies_window->raise();
+}
+
+void dooble::slot_stop_loading_all_tabs(void)
+{
+  for(int i = 0; i < m_ui.tab->count(); i++)
+    {
+      auto page = qobject_cast<dooble_page *> (m_ui.tab->widget(i));
+
+      if(page)
+	page->stop();
+    }
 }
 
 void dooble::slot_tab_close_requested(int index)

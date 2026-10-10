@@ -674,6 +674,12 @@ void dooble_tab_bar::slot_show_context_menu(const QPoint &point)
      this,
      SLOT(slot_reload(void)));
   reload_action->setProperty("point", point);
+  menu.addAction
+    (QIcon::fromTheme(use_material_icons + "view-refresh",
+		      QIcon(QString(":/%1/20/reload.png").arg(icon_set))),
+     tr("Reload &All Tabs"),
+     this,
+     SIGNAL(reload_all_tabs(void)));
 
   auto action_group = new QActionGroup(&menu);
   auto sub_menu = menu.addMenu(tr("Reload Periodically"));
@@ -715,6 +721,11 @@ void dooble_tab_bar::slot_show_context_menu(const QPoint &point)
   action->setProperty("point", point);
   action->setProperty("seconds", 0);
   action_group->addAction(action);
+  menu.addAction
+    (QIcon(QString(":/%1/20/stop.png").arg(icon_set)),
+     tr("Stop Loading All Tabs"),
+     this,
+     SIGNAL(stop_loading_all_tabs(void)));
   menu.addSeparator();
 
   auto back_action = menu.addAction
