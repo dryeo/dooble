@@ -210,6 +210,10 @@ dooble_settings::dooble_settings(void):dooble_main_window()
 	  SIGNAL(clicked(void)),
 	  this,
 	  SLOT(slot_reset_credentials(void)));
+  connect(m_ui.reset_global_user_agent,
+	  SIGNAL(clicked(void)),
+	  this,
+	  SLOT(slot_reset_global_user_agent(void)));
   connect(m_ui.save_credentials,
 	  SIGNAL(clicked(void)),
 	  this,
@@ -239,6 +243,7 @@ dooble_settings::dooble_settings(void):dooble_main_window()
   m_ui.qtwebengine_dictionaries_path->setToolTip
     (tr("<html>The setting is recorded in %1.</html>").
      arg(setting("home_path").toString() + QDir::separator() + "dooble.ini"));
+  m_ui.reset_global_user_agent->setText(tr("Reset"));
   m_ui.shortcuts->setModel(m_shortcuts_model);
 
   auto const language = QLocale::system().language();
@@ -745,7 +750,8 @@ QVariant dooble_settings::setting
 	    QSqlQuery query(db);
 
 	    query.setForwardOnly(true);
-	    query.prepare("SELECT value FROM dooble_settings WHERE key = ?");
+	    query.prepare("SELECT SUBSTR(value, 1, 15000) "
+			  "FROM dooble_settings WHERE key = ?");
 	    query.addBindValue(key);
 
 	    if(query.exec() && query.next())
@@ -1630,9 +1636,10 @@ void dooble_settings::prepare_web_engine_environment_variables(void)
       	  }
 
 	query.setForwardOnly(true);
-	query.prepare
-	  ("SELECT key, value FROM dooble_web_engine_settings "
-	   "WHERE environment_variable = 1 ORDER BY 1");
+	query.prepare("SELECT SUBSTR(key, 1, 1000), "
+		      "SUBSTR(value, 1, 15000) "
+		      "FROM dooble_web_engine_settings "
+		      "WHERE environment_variable = 1 ORDER BY 1");
 
 	if(query.exec())
 	  while(query.next())
@@ -1714,7 +1721,8 @@ void dooble_settings::prepare_web_engine_settings(void)
 
 	query.setForwardOnly(true);
 	query.prepare
-	  ("SELECT key, value FROM dooble_web_engine_settings "
+	  ("SELECT SUBSTR(key, 1, 1000), SUBSTR(value, 1, 15000) "
+	   "FROM dooble_web_engine_settings "
 	   "WHERE environment_variable = 1");
 
 	if(query.exec())
@@ -1980,7 +1988,10 @@ void dooble_settings::restore(bool read_database)
 
 	    query.setForwardOnly(true);
 
-	    if(query.exec("SELECT key, value, OID FROM dooble_settings"))
+	    if(query.exec("SELECT SUBSTR(key, 1, 1000), "
+			  "SUBSTR(value, 1, 15000), "
+			  "OID "
+			  "FROM dooble_settings"))
 	      while(query.next())
 		{
 		  auto const key(query.value(0).toString().toLower().trimmed());
@@ -3815,7 +3826,10 @@ void dooble_settings::slot_populate(void)
 
 	query.setForwardOnly(true);
 
-	if(query.exec("SELECT feature, permission, url, OID "
+	if(query.exec("SELECT SUBSTR(feature, 1, 1000), "
+		      "SUBSTR(permission, 1, 1000), "
+		      "SUBSTR(url, 1, 10000), "
+		      "OID "
 		      "FROM dooble_features_permissions"))
 	  while(query.next())
 	    {
@@ -3879,7 +3893,9 @@ void dooble_settings::slot_populate(void)
 				   data2 == "true" ? true : false));
 	    }
 
-	if(query.exec("SELECT state, url, OID "
+	if(query.exec("SELECT SUBSTR(state, 1, 1000), "
+		      "SUBSTR(url, 1, 10000), "
+		      "OID "
 		      "FROM dooble_javascript_block_popup_exceptions"))
 	  while(query.next())
 	    {
@@ -3926,7 +3942,9 @@ void dooble_settings::slot_populate(void)
 		(data1 == "true") ? 1 : 0;
 	    }
 
-	if(query.exec("SELECT state, url_domain, OID "
+	if(query.exec("SELECT SUBSTR(state, 1, 1000), "
+		      "SUBSTR(url_domain, 1, 10000), "
+		      "OID "
 		      "FROM dooble_javascript_disable"))
 	  while(query.next())
 	    {
@@ -3961,7 +3979,9 @@ void dooble_settings::slot_populate(void)
 	      s_javascript_disable[data2] = (data1 == "true") ? 1 : 0;
 	    }
 
-	if(query.exec("SELECT url_domain, user_agent, OID "
+	if(query.exec("SELECT SUBSTR(url_domain, 1, 10000), "
+		      "SUBSTR(user_agent, 1, 1000), "
+		      "OID "
 		      "FROM dooble_user_agents"))
 	  while(query.next())
 	    {
@@ -4823,6 +4843,11 @@ void dooble_settings::slot_reset_credentials(void)
   dooble_cryptography::memzero(encryption_key);
   emit dooble_credentials_authenticated(false);
   QApplication::restoreOverrideCursor();
+}
+
+void dooble_settings::slot_reset_global_user_agent(void)
+{
+  m_ui.global_user_agent->setText(s_http_user_agent);
 }
 
 void dooble_settings::slot_save_credentials(void)

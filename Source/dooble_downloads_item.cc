@@ -139,13 +139,7 @@ dooble_downloads_item::dooble_downloads_item
       m_ui.progress->setMaximum(100);
       m_ui.url->setText(m_download->url().host());
       m_url = m_download->url();
-
-      if(m_oid == -1)
-	/*
-	** New record.
-	*/
-
-	record();
+      record();
     }
   else
     {
@@ -301,8 +295,6 @@ void dooble_downloads_item::record(void)
 
     if(db.open())
       {
-	dooble_downloads::create_tables(db);
-
 	QSqlQuery query(db);
 
 	/*
@@ -323,6 +315,8 @@ void dooble_downloads_item::record(void)
 	    if(!exists)
 	      query.exec("DROP TABLE dooble_downloads");
 	  }
+
+	dooble_downloads::create_tables(db);
 
 	QByteArray bytes;
 	auto const file_name(m_ui.file_name->text());
