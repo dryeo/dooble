@@ -25,6 +25,7 @@
 ** DOOBLE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
+#include <QCompleter>
 #include <QDir>
 #include <QFileDialog>
 #include <QFontDialog>
@@ -33,6 +34,7 @@
 #include <QNetworkProxy>
 #include <QSqlQuery>
 #include <QStandardItemModel>
+#include <QStyleFactory>
 #include <QToolTip>
 #include <QWebEngineProfile>
 #include <QWebEngineSettings>
@@ -74,6 +76,14 @@ QString dooble_settings::s_http_user_agent;
 QString dooble_settings::s_home_path;
 QStringList dooble_settings::s_spell_checker_dictionaries;
 bool dooble_settings::s_reading_from_canvas_enabled = true;
+
+static QStringList sort(const QStringList &list)
+{
+  auto sorted(list);
+
+  std::sort(sorted.begin(), sorted.end());
+  return sorted;
+}
 
 dooble_settings::dooble_settings(void):dooble_main_window()
 {
@@ -569,7 +579,7 @@ QString dooble_settings::prepare_home_path(void)
 	  if(username.isEmpty())
 	    {
 	      if(!home_directory.exists(dooble_directory) &&
-		 !home_directory.mkdir(dooble_directory))
+		 !home_directory.mkpath(dooble_directory))
 		qDebug() << tr("Could not create the directory %1 in %2.").
 		  arg(dooble_directory).arg(home_directory.absolutePath());
 	    }
@@ -617,7 +627,7 @@ QString dooble_settings::prepare_home_path(void)
 	      auto const home_directory(QDir::home());
 
 	      if(!home_directory.exists(dooble_directory) &&
-		 !home_directory.mkdir(dooble_directory))
+		 !home_directory.mkpath(dooble_directory))
 		qDebug() << tr("Could not create the directory %1 in %2.").
 		  arg(dooble_directory).arg(home_directory.absolutePath());
 
@@ -635,7 +645,7 @@ QString dooble_settings::prepare_home_path(void)
 		home_directory = QDir(xdg_data_home);
 
 	      if(!home_directory.exists("dooble") &&
-		 !home_directory.mkdir("dooble"))
+		 !home_directory.mkpath("dooble"))
 		qDebug() << tr("Could not create the directory %1 in %2.").
 		  arg("dooble").arg(home_directory.absolutePath());
 
@@ -2206,6 +2216,11 @@ void dooble_settings::restore(bool read_database)
      toString().toLower().trimmed());
   m_ui.splash_screen->setChecked
     (s_settings.value("splash_screen", true).toBool());
+  m_ui.style_override->setCompleter
+    (new QCompleter(sort(QStyleFactory::keys()), this));
+  m_ui.style_override->completer()->setCaseSensitivity(Qt::CaseInsensitive);
+  m_ui.style_override->completer()->setCompletionMode
+    (QCompleter::UnfilteredPopupCompletion);
   m_ui.style_override->setText
     (QSettings(dooble_settings::setting("home_path").toString() +
 	       QDir::separator() +
@@ -3010,6 +3025,8 @@ void dooble_settings::slot_apply(void)
       dooble::s_cryptography->set_cipher_type("AES-256");
       dooble::s_cryptography->set_hash_type("SHA3-512");
 
+      auto ok = false;
+
       if(m_ui.credentials->isChecked())
 	{
 	  /*
@@ -3024,14 +3041,15 @@ void dooble_settings::slot_apply(void)
 	     random_bytes(dooble_cryptography::s_encryption_key_length));
 
 	  dooble::s_cryptography->set_authenticated(false);
-	  dooble::s_cryptography->set_keys(authentication_key, encryption_key);
+	  dooble::s_cryptography->set_keys
+	    (authentication_key, encryption_key, ok);
 	  dooble_cryptography::memzero(authentication_key);
 	  dooble_cryptography::memzero(encryption_key);
 	  emit dooble_credentials_authenticated(false);
 	}
       else
 	{
-	  dooble::s_cryptography->set_keys(QByteArray(), QByteArray());
+	  dooble::s_cryptography->set_keys(QByteArray(), QByteArray(), ok);
 	  emit dooble_credentials_authenticated(true);
 	}
 
@@ -3738,20 +3756,6 @@ void dooble_settings::slot_pbkdf2_future_finished(void)
 
 	  if(ok)
 	    {
-	      dooble::s_cryptography->set_authenticated(true);
-
-	      if(list.at(1).toInt() == 0)
-		dooble::s_cryptography->set_cipher_type("AES-256");
-	      else if(list.at(1).toInt() == 1)
-		dooble::s_cryptography->set_cipher_type("Threefish-256");
-	      else
-		dooble::s_cryptography->set_cipher_type("XChaCha20");
-
-	      if(list.at(2).toInt() == 0)
-		dooble::s_cryptography->set_hash_type("Keccak-512");
-	      else
-		dooble::s_cryptography->set_hash_type("SHA3-512");
-
 	      auto authentication_key
 		(list.value(0).
 		 mid(0, dooble_cryptography::s_authentication_key_length));
@@ -3760,12 +3764,68 @@ void dooble_settings::slot_pbkdf2_future_finished(void)
 		 mid(dooble_cryptography::s_authentication_key_length,
 		     dooble_cryptography::s_encryption_key_length));
 
-	      dooble::s_cryptography->set_keys
-		(authentication_key, encryption_key);
-	      dooble_cryptography::memzero(authentication_key);
-	      dooble_cryptography::memzero(encryption_key);
-	      m_ui.reset_credentials->setEnabled(true);
-	      emit dooble_credentials_created();
+	      if(authentication_key.length() !=
+		 dooble_cryptography::s_authentication_key_length)
+		{
+		  error = "authentication_key length is incorrect";
+		  ok = false;
+		}
+
+	      if(dooble_cryptography::s_encryption_key_length !=
+		 encryption_key.length() &&
+		 ok)
+		{
+		  error = "encryption_key length is incorrect";
+		  ok = false;
+		}
+
+	      if(ok)
+		{
+		  dooble::s_cryptography->set_authenticated(true);
+
+		  if(list.at(1).toInt() == 0)
+		    dooble::s_cryptography->set_cipher_type("AES-256");
+		  else if(list.at(1).toInt() == 1)
+		    dooble::s_cryptography->set_cipher_type("Threefish-256");
+		  else if(list.at(1).toInt() == 2)
+		    dooble::s_cryptography->set_cipher_type("XChaCha20");
+		  else
+		    dooble::s_cryptography->set_cipher_type("AES-256");
+
+		  if(list.at(2).toInt() == 0)
+		    dooble::s_cryptography->set_hash_type("Keccak-512");
+		  else
+		    dooble::s_cryptography->set_hash_type("SHA3-512");
+
+		  dooble::s_cryptography->set_keys
+		    (authentication_key, encryption_key, ok);
+		  dooble_cryptography::memzero(authentication_key);
+		  dooble_cryptography::memzero(encryption_key);
+		  m_ui.reset_credentials->setEnabled(true);
+		  emit dooble_credentials_created();
+		}
+	      else
+		{
+		  dooble_cryptography::memzero(authentication_key);
+		  dooble_cryptography::memzero(encryption_key);
+		  remove_setting("authentication_iteration_count");
+		  remove_setting("authentication_salt");
+		  remove_setting("authentication_salted_password");
+		  remove_setting("cipher_type");
+		  remove_setting("cipher_type_index");
+		  remove_setting("credentials_enabled");
+		  remove_setting("hash_type");
+		  remove_setting("hash_type_index");
+
+		  {
+		    QWriteLocker locker(&s_settings_mutex);
+
+		    s_settings["cipher_type"] = "AES-256";
+		    s_settings["cipher_type_index"] = 0;
+		    s_settings["hash_type"] = "SHA3-512";
+		    s_settings["hash_type_index"] = 1;
+		  }
+		}
 	    }
 	}
       else
@@ -4834,11 +4894,12 @@ void dooble_settings::slot_reset_credentials(void)
      random_bytes(dooble_cryptography::s_authentication_key_length));
   auto encryption_key
     (dooble_random::random_bytes(dooble_cryptography::s_encryption_key_length));
+  auto ok = false;
 
   dooble::s_cryptography->set_authenticated(false);
   dooble::s_cryptography->set_cipher_type("AES-256");
   dooble::s_cryptography->set_hash_type("SHA3-512");
-  dooble::s_cryptography->set_keys(authentication_key, encryption_key);
+  dooble::s_cryptography->set_keys(authentication_key, encryption_key, ok);
   dooble_cryptography::memzero(authentication_key);
   dooble_cryptography::memzero(encryption_key);
   emit dooble_credentials_authenticated(false);

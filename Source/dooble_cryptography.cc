@@ -48,25 +48,29 @@ dooble_cryptography::dooble_cryptography
 (const QByteArray &authentication_key,
  const QByteArray &encryption_key,
  const QString &cipher_type,
- const QString &hash_type):QObject()
+ const QString &hash_type,
+ bool &ok):QObject()
 {
   m_as_plaintext = false;
   m_authenticated = false;
   m_authentication_key = authentication_key;
   m_cipher_type = cipher_type.toLower().trimmed();
   m_encryption_key = encryption_key;
+  ok = true;
 
   if(hash_type.toLower().trimmed() == "keccak-512")
     m_hash_type = dooble_cryptography::HashTypes::KECCAK_512;
   else
     m_hash_type = dooble_cryptography::HashTypes::SHA3_512;
 
-  if(m_authentication_key.isEmpty() || m_encryption_key.isEmpty())
+  if(m_authentication_key.length() != s_authentication_key_length ||
+     m_encryption_key.length() != s_encryption_key_length)
     {
       m_as_plaintext = true;
       m_authenticated = true;
-      m_authentication_key.clear();
-      m_encryption_key.clear();
+      memzero(m_authentication_key);
+      memzero(m_encryption_key);
+      ok = false;
     }
 #ifdef DOOBLE_MMAN_PRESENT
   else
@@ -265,13 +269,13 @@ bool dooble_cryptography::memcmp(const QByteArray &a, const QByteArray &b)
   QByteArray c1;
   QByteArray c2;
   auto const length = qMax(a.length(), b.length());
-  quint64 rc = 0;
+  auto rc = static_cast<quint64> (a.length() ^ b.length());
 
   c1 = a.leftJustified(length, 0);
   c2 = b.leftJustified(length, 0);
 
   for(int i = 0; i < length; i++)
-    rc |= static_cast<quint64> (c1[i]) ^ static_cast<quint64> (c2[i]);
+    rc |= static_cast<quint8> (c1[i]) ^ static_cast<quint8> (c2[i]);
 
   return rc == 0;
 }
@@ -305,12 +309,16 @@ void dooble_cryptography::memzero(QByteArray &bytes)
 {
   for(auto &&i : bytes)
     i = 0;
+
+  bytes.clear();
 }
 
 void dooble_cryptography::memzero(QString &text)
 {
   for(auto &&i : text)
     i = QChar(0);
+
+  text.clear();
 }
 
 void dooble_cryptography::set_authenticated(bool state)
@@ -333,7 +341,8 @@ void dooble_cryptography::set_hash_type(const QString &hash_type)
 }
 
 void dooble_cryptography::set_keys(const QByteArray &authentication_key,
-				   const QByteArray &encryption_key)
+				   const QByteArray &encryption_key,
+				   bool &ok)
 {
 #ifdef DOOBLE_MMAN_PRESENT
   munlock(m_authentication_key.constData(),
@@ -343,13 +352,16 @@ void dooble_cryptography::set_keys(const QByteArray &authentication_key,
 #endif
   m_authentication_key = authentication_key;
   m_encryption_key = encryption_key;
+  ok = true;
 
-  if(m_authentication_key.isEmpty() || m_encryption_key.isEmpty())
+  if(m_authentication_key.length() != s_authentication_key_length ||
+     m_encryption_key.length() != s_encryption_key_length)
     {
       m_as_plaintext = true;
       m_authenticated = true;
-      m_authentication_key.clear();
-      m_encryption_key.clear();
+      memzero(m_authentication_key);
+      memzero(m_encryption_key);
+      ok = false;
     }
   else
     {
